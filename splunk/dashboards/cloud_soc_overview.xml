@@ -1,0 +1,61 @@
+<dashboard version="1.1">
+  <label>Cloud SOC Overview</label>
+  <description>Phase 0 local-mode overview for cloud security telemetry and core detections.</description>
+  <row>
+    <panel>
+      <title>Data Source Volume By Sourcetype</title>
+      <chart>
+        <search>
+          <query>index=cloud_soc_lab sourcetype IN ("aws:cloudtrail:json","aws:guardduty:json","aws:vpcflow:json") | stats count by sourcetype</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">pie</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>GuardDuty High Severity Findings</title>
+      <table>
+        <search>
+          <query>index=cloud_soc_lab sourcetype="aws:guardduty:json" severity&gt;=7 | table _time severity type title description</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>DET-002 New Access Key Created</title>
+      <table>
+        <search>
+          <query>index=cloud_soc_lab sourcetype="aws:cloudtrail:json" eventName=CreateAccessKey | table _time sourceIPAddress userIdentity.arn requestParameters.userName awsRegion</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>DET-003 CloudTrail Tampering</title>
+      <table>
+        <search>
+          <query>index=cloud_soc_lab sourcetype="aws:cloudtrail:json" (eventName=StopLogging OR eventName=DeleteTrail OR eventName=UpdateTrail) | table _time eventName sourceIPAddress userIdentity.arn awsRegion</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>VPC Flow Potential Exfil Spike</title>
+      <table>
+        <search>
+          <query>index=cloud_soc_lab sourcetype="aws:vpcflow:json" | stats sum(bytes) as total_bytes values(dstaddr) as destinations by srcaddr | sort - total_bytes</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</dashboard>

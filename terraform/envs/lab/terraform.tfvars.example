@@ -1,0 +1,19 @@
+﻿aws_region = "us-east-1"
+project_name = "cloud-soc"
+environment = "lab"
+
+cloudwatch_retention_days = 30
+enable_guardduty = true
+
+# Set to true and provide vpc_id after selecting your target lab VPC.
+create_vpc_flow_logs = false
+vpc_id = ""
+
+# Keep false unless you explicitly want Terraform destroy to remove log buckets.
+cloudtrail_bucket_force_destroy = false
+flow_logs_bucket_force_destroy = false
+
+tags = {
+  Owner = "Nikhil"
+  Repo  = "cloud-soc-detection-response-lab"
+}
